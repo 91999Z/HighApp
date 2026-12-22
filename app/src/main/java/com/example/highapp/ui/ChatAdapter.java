@@ -1,0 +1,56 @@
+package com.example.highapp.ui;
+
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.highapp.R;
+import com.example.highapp.model.ChatMessage;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
+    private final List<ChatMessage> items = new ArrayList<>();
+    private final String myUid;
+
+    public ChatAdapter(String myUid) { this.myUid = myUid; }
+
+    public void setItems(List<ChatMessage> newItems) {
+        items.clear();
+        items.addAll(newItems);
+        notifyDataSetChanged();
+    }
+
+    @NonNull @Override public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_chat_message, parent, false);
+        return new VH(v);
+    }
+
+    @Override public void onBindViewHolder(@NonNull VH h, int position) {
+        ChatMessage m = items.get(position);
+        boolean mine = myUid != null && myUid.equals(m.getSenderId());
+        h.meta.setText(mine ? "You" : (m.getSenderName() == null || m.getSenderName().isEmpty() ? "Student" : m.getSenderName()));
+        h.text.setText(m.getText());
+        LinearLayout.LayoutParams metaLp = (LinearLayout.LayoutParams) h.meta.getLayoutParams();
+        LinearLayout.LayoutParams textLp = (LinearLayout.LayoutParams) h.text.getLayoutParams();
+        metaLp.gravity = mine ? Gravity.END : Gravity.START;
+        textLp.gravity = mine ? Gravity.END : Gravity.START;
+        h.meta.setLayoutParams(metaLp);
+        h.text.setLayoutParams(textLp);
+        h.text.setBackgroundColor(h.itemView.getResources().getColor(mine ? R.color.brand_chip : R.color.brand_card));
+    }
+
+    @Override public int getItemCount() { return items.size(); }
+
+    static class VH extends RecyclerView.ViewHolder {
+        TextView meta; TextView text;
+        VH(@NonNull View itemView) { super(itemView); meta = itemView.findViewById(R.id.msg_meta); text = itemView.findViewById(R.id.msg_text); }
+    }
+}

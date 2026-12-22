@@ -1,0 +1,17 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.HighApp" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/brand_peach</item>
+        <item name="colorPrimaryVariant">@color/brand_coral_dark</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/brand_mint</item>
+        <item name="colorSecondaryVariant">@color/brand_peach</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <!-- Status bar color. -->
+        <item name="android:statusBarColor">@color/brand_coral_dark</item>
+        <item name="android:windowBackground">#2A1F1F</item>
+        <!-- Customize your theme here. -->
+    </style>
+</resources>

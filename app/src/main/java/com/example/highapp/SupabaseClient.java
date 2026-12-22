@@ -1,0 +1,207 @@
+package com.example.highapp;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+import okhttp3.HttpUrl;
+
+public class SupabaseClient {
+    public interface ResultCallback {
+        void onSuccess(String body);
+        void onError(String message);
+    }
+
+    private static final String PREFS = "supabase_auth";
+    private static final String KEY_TOKEN = "access_token";
+    private static final String KEY_REFRESH = "refresh_token";
+    private static final String KEY_USER_ID = "user_id";
+    private static final String KEY_EMAIL = "email";
+    private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
+
+    private static SupabaseClient instance;
+
+    private final OkHttpClient http = new OkHttpClient();
+    private final SharedPreferences prefs;
+
+    private SupabaseClient(Context context) {
+        prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    public static synchronized SupabaseClient getInstance(Context context) {
+        if (instance == null) instance = new SupabaseClient(context);
+        return instance;
+    }
+
+    public static boolean isConfigured() {
+        return AppConstants.SUPABASE_URL != null
+                && !AppConstants.SUPABASE_URL.trim().isEmpty()
+                && !AppConstants.SUPABASE_URL.contains("YOUR_PROJECT_REF")
+                && AppConstants.SUPABASE_ANON_KEY != null
+                && !AppConstants.SUPABASE_ANON_KEY.trim().isEmpty()
+                && !AppConstants.SUPABASE_ANON_KEY.contains("YOUR_");
+    }
+
+    public boolean isSignedIn() {
+        return getAccessToken() != null && !getAccessToken().isEmpty() && getUserId() != null && !getUserId().isEmpty();
+    }
+
+    public String getAccessToken() { return prefs.getString(KEY_TOKEN, ""); }
+    public String getUserId() { return prefs.getString(KEY_USER_ID, ""); }
+    public String getEmail() { return prefs.getString(KEY_EMAIL, ""); }
+
+    public void signOut() {
+        prefs.edit().clear().apply();
+    }
+
+    public void signIn(String email, String password, ResultCallback cb) {
+        auth("token?grant_type=password", email, password, cb);
+    }
+
+    public void signUp(String email, String password, ResultCallback cb) {
+        auth("signup", email, password, cb);
+    }
+
+    private void auth(String path, String email, String password, ResultCallback cb) {
+        try {
+            JSONObject body = new JSONObject();
+            body.put("email", email);
+            body.put("password", password);
+            Request request = new Request.Builder()
+                    .url(AppConstants.SUPABASE_URL + "/auth/v1/" + path)
+                    .addHeader("apikey", AppConstants.SUPABASE_ANON_KEY)
+                    .addHeader("Content-Type", "application/json")
+                    .post(RequestBody.create(body.toString(), JSON))
+                    .build();
+            http.newCall(request).enqueue(new Callback() {
+                @Override public void onFailure(Call call, IOException e) { cb.onError(e.getMessage()); }
+                @Override public void onResponse(Call call, Response response) throws IOException {
+                    String resp = response.body() != null ? response.body().string() : "";
+                    if (!response.isSuccessful()) { cb.onError(parseError(resp)); return; }
+                    try {
+                        JSONObject o = new JSONObject(resp);
+                        // Token/signup (autoconfirm): {access_token, ..., user}
+                        // Signup with Confirm email ON: flat user object (no "user"/"session" wrapper)
+                        JSONObject session = o.has("access_token") ? o : o.optJSONObject("session");
+                        JSONObject user = o.optJSONObject("user");
+                        if (user == null && (o.has("id") || o.has("email"))) user = o;
+                        if (session == null && user == null) { cb.onError("Unexpected auth response."); return; }
+                        if (session != null) {
+                            SharedPreferences.Editor ed = prefs.edit();
+                            ed.putString(KEY_TOKEN, session.optString("access_token", ""));
+                            ed.putString(KEY_REFRESH, session.optString("refresh_token", ""));
+                            JSONObject su = session.optJSONObject("user");
+                            if (su == null) su = user;
+                            if (su != null) {
+                                ed.putString(KEY_USER_ID, su.optString("id", ""));
+                                ed.putString(KEY_EMAIL, su.optString("email", email));
+                            } else {
+                                ed.putString(KEY_EMAIL, email);
+                            }
+                            ed.apply();
+                        }
+                        cb.onSuccess(resp);
+                    } catch (JSONException e) {
+                        cb.onError("Bad auth response.");
+                    }
+                }
+            });
+        } catch (Exception e) {
+            cb.onError(e.getMessage());
+        }
+    }
+
+    public void get(String table, String queryParams, ResultCallback cb) {
+        request("GET", "/rest/v1/" + table + (queryParams == null || queryParams.isEmpty() ? "" : "?" + queryParams), null, false, cb);
+    }
+
+    public void insert(String table, JSONObject body, ResultCallback cb) {
+        request("POST", "/rest/v1/" + table, body == null ? null : body.toString(), false, cb);
+    }
+
+    public void upsert(String table, JSONObject body, String onConflict, ResultCallback cb) {
+        String q = (onConflict == null || onConflict.isEmpty()) ? "" : "?on_conflict=" + encode(onConflict);
+        request("POST", "/rest/v1/" + table + q, body == null ? null : body.toString(), true, cb);
+    }
+
+    public void patch(String table, String queryParams, JSONObject body, ResultCallback cb) {
+        request("PATCH", "/rest/v1/" + table + (queryParams == null || queryParams.isEmpty() ? "" : "?" + queryParams),
+                body == null ? null : body.toString(), false, cb);
+    }
+
+    private void request(String method, String path, String body, boolean upsert, ResultCallback cb) {
+        Request.Builder b = new Request.Builder()
+                .url(AppConstants.SUPABASE_URL + path)
+                .addHeader("apikey", AppConstants.SUPABASE_ANON_KEY)
+                .addHeader("Authorization", "Bearer " + getAccessToken())
+                .addHeader("Accept", "application/json");
+        if (upsert) b.addHeader("Prefer", "resolution=merge-duplicates,return=representation");
+        else if ("POST".equals(method)) b.addHeader("Prefer", "return=representation");
+        if ("PATCH".equals(method)) b.addHeader("Prefer", "return=representation");
+
+        RequestBody rb = body == null ? (("GET".equals(method)) ? null : RequestBody.create("", JSON)) : RequestBody.create(body, JSON);
+        if ("GET".equals(method)) b.get();
+        else if ("POST".equals(method)) b.post(rb);
+        else if ("PATCH".equals(method)) b.patch(rb);
+        else if ("DELETE".equals(method)) b.delete(rb);
+        else b.method(method, rb);
+
+        http.newCall(b.build()).enqueue(new Callback() {
+            @Override public void onFailure(Call call, IOException e) { cb.onError(e.getMessage()); }
+            @Override public void onResponse(Call call, Response response) throws IOException {
+                String resp = response.body() != null ? response.body().string() : "";
+                if (!response.isSuccessful()) { cb.onError(parseError(resp)); return; }
+                cb.onSuccess(resp);
+            }
+        });
+    }
+
+    public static String encode(String v) {
+        try { return URLEncoder.encode(v, StandardCharsets.UTF_8.name()); }
+        catch (Exception e) { return v; }
+    }
+
+    public static String parseError(String resp) {
+        if (resp == null || resp.trim().isEmpty()) return "Request failed.";
+        try {
+            JSONObject o = new JSONObject(resp);
+            String code = o.optString("error_code", "");
+            if ("over_email_send_rate_limit".equals(code)) {
+                return "Too many signup emails. Wait about a minute or open the confirmation email already sent.";
+            }
+            if ("email_not_confirmed".equals(code)) {
+                return "Confirm your email first (check your inbox), then sign in.";
+            }
+            if ("invalid_credentials".equals(code)) {
+                return "Wrong email or password.";
+            }
+            String msg = o.optString("msg", "");
+            if (msg.isEmpty()) msg = o.optString("error_description", "");
+            if (msg.isEmpty()) msg = o.optString("message", "");
+            if (msg.isEmpty()) msg = o.optString("error", "");
+            if (!msg.isEmpty()) return msg;
+        } catch (Exception ignored) {}
+        return resp.length() > 160 ? resp.substring(0, 160) : resp;
+    }
+
+    public static JSONArray arr(String body) {
+        try { return new JSONArray(body); } catch (Exception e) { return new JSONArray(); }
+    }
+    public static JSONObject obj(String body) {
+        try { return new JSONObject(body); } catch (Exception e) { return new JSONObject(); }
+    }
+}

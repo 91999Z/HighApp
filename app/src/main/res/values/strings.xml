@@ -1,0 +1,75 @@
+<resources>
+    <string name="app_name">high app</string>
+    <string name="tab_discover">Discover</string>
+    <string name="tab_connections">Connections</string>
+    <string name="tab_profile">My Profile</string>
+    <string name="connect">Connect</string>
+    <string name="skip">Skip</string>
+    <string name="save_profile">Save profile</string>
+    <string name="profile_saved">Profile saved</string>
+    <string name="no_more_profiles">No profiles to show right now. Check back later.</string>
+    <string name="no_connections">No connections yet. Connect with someone from Discover.</string>
+    <string name="your_name">Your name</string>
+    <string name="grade">Grade</string>
+    <string name="interests_hint">Interests (comma separated)</string>
+    <string name="bio_hint">Short bio (what you like, clubs, goals)</string>
+    <string name="filter_hint">Filter by name, interest, or club (optional)</string>
+    <string name="apply_filter">Apply</string>
+    <string name="clear_filter">Clear</string>
+    <string name="profile_title">Set up your profile</string>
+    <string name="profile_subtitle">This helps you find friends and club connections at school.</string>
+    <string name="discover_title">Find people to connect with</string>
+    <string name="connections_title">Your connections</string>
+    <string name="send_message">Send</string>
+    <string name="message_hint">Write a friendly message...</string>
+    <string name="message_sent_demo">Message saved (demo only)</string>
+    <string name="message_empty">Type a message first</string>
+    <string name="all_grades">All grades</string>
+    <string name="demo_chat_note">Live chat (powered by Supabase). Be kind and respectful.</string>
+    <string name="connect_first">Connect first to start a chat.</string>
+    <string name="header_subtitle">A friendly way to find study buddies and club friends.</string>
+    <string name="district">School district</string>
+    <string name="school">School</string>
+    <string name="select_district">Select district</string>
+    <string name="select_school">Select school</string>
+    <string name="select_grade">Select grade</string>
+    <string name="school_info_missing">Add your school and district in My Profile.</string>
+
+    <!-- Verification -->
+    <string name="student_id">Student ID (for verification)</string>
+    <string name="student_id_hint">Enter your student ID</string>
+    <string name="verify_student_id">Submit verification to admin</string>
+    <string name="verification_note">Verification submits your name, school, district, grade, and student ID to the admin for review.</string>
+    <string name="verification_sent">Verification request submitted</string>
+    <string name="verification_missing_id">Enter your student ID first</string>
+    <string name="verification_missing_profile">Save your profile first</string>
+    <string name="verification_status_not_sent">Not verified yet</string>
+    <string name="verification_status_sent">Verification request submitted (pending admin review)</string>
+    <string name="verification_status_approved">Verified</string>
+    <string name="verification_status_rejected">Verification rejected (contact admin)</string>
+    <string name="verification_email_chooser">Send verification email</string>
+    <string name="verification_no_email_app">No email app found. Please send your ID to the admin manually.</string>
+
+    <!-- Auth -->
+    <string name="login_title">Welcome</string>
+    <string name="login_subtitle">Sign in or create an account to continue.</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="sign_up">Create account</string>
+    <string name="sign_out">Sign out</string>
+    <string name="auth_required">Please enter email and password (password 6+ chars).</string>
+    <string name="auth_failed">Authentication failed. Check your info and try again.</string>
+    <string name="auth_success">Signed in</string>
+    <string name="auth_confirm_email">Check your email for a confirmation link, then sign in. If you already have an account, sign in instead.</string>
+    <string name="supabase_not_configured">Supabase is not configured yet. Add your SUPABASE_URL and SUPABASE_ANON_KEY in AppConstants.java.</string>
+
+    <!-- Admin -->
+    <string name="admin_panel">Admin panel</string>
+    <string name="admin_title">Admin - Verification Requests</string>
+    <string name="admin_empty">No verification requests yet.</string>
+    <string name="approve">Approve</string>
+    <string name="reject">Reject</string>
+    <string name="admin_only">Admin access only.</string>
+    <string name="status_pending">pending</string>
+</resources>
