@@ -17,10 +17,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
+    public interface MessageActionListener {
+        void onDelete(ChatMessage message);
+        void onReport(ChatMessage message);
+    }
+
     private final List<ChatMessage> items = new ArrayList<>();
     private final String myUid;
+    private final MessageActionListener listener;
 
-    public ChatAdapter(String myUid) { this.myUid = myUid; }
+    public ChatAdapter(String myUid, MessageActionListener listener) {
+        this.myUid = myUid;
+        this.listener = listener;
+    }
 
     public void setItems(List<ChatMessage> newItems) {
         items.clear();
@@ -36,8 +45,16 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
     @Override public void onBindViewHolder(@NonNull VH h, int position) {
         ChatMessage m = items.get(position);
         boolean mine = myUid != null && myUid.equals(m.getSenderId());
-        h.meta.setText(mine ? "You" : (m.getSenderName() == null || m.getSenderName().isEmpty() ? "Student" : m.getSenderName()));
+        String meta = mine ? "You" : (m.getSenderName() == null || m.getSenderName().isEmpty() ? "Student" : m.getSenderName());
+        if (mine && m.getReadAt() > 0) meta += " · Read";
+        h.meta.setText(meta);
         h.text.setText(m.getText());
+        h.itemView.setOnLongClickListener(v -> {
+            if (listener == null) return false;
+            if (mine) listener.onDelete(m);
+            else listener.onReport(m);
+            return true;
+        });
         LinearLayout.LayoutParams metaLp = (LinearLayout.LayoutParams) h.meta.getLayoutParams();
         LinearLayout.LayoutParams textLp = (LinearLayout.LayoutParams) h.text.getLayoutParams();
         metaLp.gravity = mine ? Gravity.END : Gravity.START;

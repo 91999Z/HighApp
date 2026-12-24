@@ -18,6 +18,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
+import okhttp3.ResponseBody;
 import okhttp3.HttpUrl;
 
 public class SupabaseClient {
@@ -143,6 +144,11 @@ public class SupabaseClient {
                 body == null ? null : body.toString(), false, cb);
     }
 
+    public void delete(String table, String queryParams, ResultCallback cb) {
+        request("DELETE", "/rest/v1/" + table + (queryParams == null || queryParams.isEmpty() ? "" : "?" + queryParams),
+                null, false, cb);
+    }
+
     private void request(String method, String path, String body, boolean upsert, ResultCallback cb) {
         Request.Builder b = new Request.Builder()
                 .url(AppConstants.SUPABASE_URL + path)
@@ -196,6 +202,69 @@ public class SupabaseClient {
             if (!msg.isEmpty()) return msg;
         } catch (Exception ignored) {}
         return resp.length() > 160 ? resp.substring(0, 160) : resp;
+    }
+
+    public void uploadVerificationPhoto(String objectPath, byte[] bytes, String contentType, ResultCallback cb) {
+        RequestBody rb = RequestBody.create(bytes, MediaType.parse(contentType == null || contentType.isEmpty() ? "image/jpeg" : contentType));
+        Request req = new Request.Builder()
+                .url(AppConstants.SUPABASE_URL + "/storage/v1/object/" + SupabaseTables.VERIFICATION_BUCKET + "/" + objectPath)
+                .addHeader("apikey", AppConstants.SUPABASE_ANON_KEY)
+                .addHeader("Authorization", "Bearer " + getAccessToken())
+                .addHeader("x-upsert", "true")
+                .post(rb)
+                .build();
+        http.newCall(req).enqueue(new Callback() {
+            @Override public void onFailure(Call call, IOException e) { cb.onError(e.getMessage()); }
+            @Override public void onResponse(Call call, Response response) throws IOException {
+                String resp = response.body() != null ? response.body().string() : "";
+                if (!response.isSuccessful()) { cb.onError(parseError(resp)); return; }
+                cb.onSuccess(objectPath);
+            }
+        });
+    }
+
+    public void downloadVerificationPhoto(String objectPath, BytesCallback cb) {
+        Request req = new Request.Builder()
+                .url(AppConstants.SUPABASE_URL + "/storage/v1/object/authenticated/" + SupabaseTables.VERIFICATION_BUCKET + "/" + objectPath)
+                .addHeader("apikey", AppConstants.SUPABASE_ANON_KEY)
+                .addHeader("Authorization", "Bearer " + getAccessToken())
+                .get()
+                .build();
+        http.newCall(req).enqueue(new Callback() {
+            @Override public void onFailure(Call call, IOException e) { cb.onError(e.getMessage()); }
+            @Override public void onResponse(Call call, Response response) throws IOException {
+                ResponseBody body = response.body();
+                byte[] bytes = body != null ? body.bytes() : new byte[0];
+                if (!response.isSuccessful()) {
+                    cb.onError(parseError(new String(bytes, StandardCharsets.UTF_8)));
+                    return;
+                }
+                cb.onSuccess(bytes);
+            }
+        });
+    }
+
+    public void deleteVerificationPhoto(String objectPath, ResultCallback cb) {
+        if (objectPath == null || objectPath.trim().isEmpty()) { cb.onSuccess(""); return; }
+        Request req = new Request.Builder()
+                .url(AppConstants.SUPABASE_URL + "/storage/v1/object/" + SupabaseTables.VERIFICATION_BUCKET)
+                .addHeader("apikey", AppConstants.SUPABASE_ANON_KEY)
+                .addHeader("Authorization", "Bearer " + getAccessToken())
+                .delete(RequestBody.create("{\"prefixes\":[\"" + objectPath.replace("\"", "") + "\"]}", JSON))
+                .build();
+        http.newCall(req).enqueue(new Callback() {
+            @Override public void onFailure(Call call, IOException e) { cb.onError(e.getMessage()); }
+            @Override public void onResponse(Call call, Response response) throws IOException {
+                String resp = response.body() != null ? response.body().string() : "";
+                if (!response.isSuccessful()) { cb.onError(parseError(resp)); return; }
+                cb.onSuccess(resp);
+            }
+        });
+    }
+
+    public interface BytesCallback {
+        void onSuccess(byte[] bytes);
+        void onError(String message);
     }
 
     public static JSONArray arr(String body) {

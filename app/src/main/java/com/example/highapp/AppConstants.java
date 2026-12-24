@@ -7,14 +7,10 @@ public final class AppConstants {
 
     private AppConstants() {}
 
-    // ====== SUPABASE (replace with your project values) ======
-    public static final String SUPABASE_URL = "https://vadwrlrbsrtgorvdafrw.supabase.co";
+    // ====== SUPABASE ======
+    public static final String SUPABASE_URL = "YOUR_SUPABASE_URL";
     // Publishable/anon key from Supabase Dashboard > Project Settings > API
-    public static final String SUPABASE_ANON_KEY = "sb_publishable_lmruCWzkBBXd-rcKrlwuTw_iDF3Ucet";
-
-    // ====== EASY EDITS FOR TESTING / ROLLOUT ======
-    // Set to 0 to disable bots and show only real directory users (when connected).
-    public static final int BOT_PROFILE_COUNT = 6;
+    public static final String SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
 
     // Admin account (in-app admin screen access) + verification recipient
     public static final String ADMIN_EMAIL = "evan.dockter@outlook.com";
@@ -52,33 +48,31 @@ public final class AppConstants {
             "12"
     );
 
-    // Simple local/demo bots for testing (NOT real students). They appear only if BOT_PROFILE_COUNT > 0.
-    public static final List<String> BOT_NAMES = Arrays.asList(
-            "Alex (Demo)",
-            "Sam (Demo)",
-            "Riley (Demo)",
-            "Casey (Demo)",
-            "Jamie (Demo)",
-            "Taylor (Demo)",
-            "Morgan (Demo)",
-            "Jordan (Demo)"
+    // Common school clubs for the discover filter (profiles can add any club as free text).
+    public static final List<String> CLUBS = Arrays.asList(
+            "All clubs",
+            "Robotics",
+            "Debate",
+            "Soccer",
+            "Basketball",
+            "Band",
+            "Orchestra",
+            "Drama",
+            "Art club",
+            "Science club",
+            "Chess club",
+            "Coding",
+            "Volunteering",
+            "Student council",
+            "Track",
+            "Math club"
     );
 
-    public static final List<String> BOT_INTERESTS = Arrays.asList(
-            "Robotics, Coding, Math",
-            "Art club, Photography, Design",
-            "Basketball, Fitness, Music",
-            "Drama, Reading, Writing",
-            "Soccer, Volunteering, Science",
-            "Band, Guitar, Songwriting",
-            "Chess club, Gaming, Anime",
-            "Student council, Debate, History"
-    );
-
-    public static final List<String> BOT_BIOS = Arrays.asList(
-            "Demo profile for testing the app. Looking for study buddies and club friends.",
-            "Demo profile (not a real person). Here to help test connections and chat UI.",
-            "Testing profile only. Interested in meeting people with similar school activities.",
-            "Demo account for app rounds. Say hi to test the message screen."
+    // Optional profile prompts shown on the discover card.
+    public static final List<String> PROFILE_PROMPTS = Arrays.asList(
+            "My favorite club activity",
+            "A good study buddy is...",
+            "Something I want to learn this year",
+            "Favorite way to spend a weekend"
     );
 }

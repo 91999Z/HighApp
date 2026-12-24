@@ -5,17 +5,24 @@ Everything below is **already applied** to project `vadwrlrbsrtgorvdafrw`.
 
 ## Config in the app
 `app/src/main/java/com/example/highapp/AppConstants.java`:
-- `SUPABASE_URL` = `https://vadwrlrbsrtgorvdafrw.supabase.co`
-- `SUPABASE_ANON_KEY` = `sb_publishable_lmruCWzkBBXd-rcKrlwuTw_iDF3Ucet`
+- `SUPABASE_URL` = set in `AppConstants.java` (`YOUR_SUPABASE_URL` placeholder)
+- `SUPABASE_ANON_KEY` = set in `AppConstants.java` (`YOUR_SUPABASE_PUBLISHABLE_KEY` placeholder)
 - `ADMIN_EMAIL` = `evan.dockter@outlook.com`
 
 ## Database
 Applied migrations:
 - `20261222000000_init_highapp_schema` — tables + initial RLS
 - `20261222000001_harden_highapp_rls` — private helper functions, Data API grants, initplan/RLS fixes
+- `add_verification_photo_storage` — `id_photo_path` column and private `verification-ids` storage bucket
+- `mutual_connection_requests` — `connection_requests` table, RLS, and accept trigger
 
-Tables: `profiles`, `verification_requests`, `connections`, `messages` (all RLS enabled).
+Tables: `profiles`, `verification_requests`, `connection_requests`, `connections`, `messages` (all RLS enabled).
+Chat unlocks only after a connect request is accepted (the accept trigger creates both sides of `connections`).
 `supabase_setup.sql` is a readable copy of the final schema for reference.
+
+Verification uses a photo of a school ID or driver's license (no typed student ID):
+- Photos are uploaded to the private `verification-ids` bucket at `<user_id>/id_photo.jpg` (max 5 MB, JPEG/PNG/WebP/HEIC).
+- Storage RLS allows only the owner (read/write) and `evan.dockter@outlook.com` (read) to access photos; the admin reviews them in the in-app Admin panel.
 
 Security rules:
 - Profiles are visible only to the owner, admins, and people in the same school + district.

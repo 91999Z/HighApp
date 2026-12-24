@@ -32,6 +32,26 @@
         android:textSize="14sp"
         android:textStyle="bold" />
 
+    <ImageView
+        android:id="@+id/req_photo"
+        android:layout_width="match_parent"
+        android:layout_height="220dp"
+        android:layout_marginTop="8dp"
+        android:adjustViewBounds="true"
+        android:background="@color/brand_cream"
+        android:contentDescription="@string/verification_photo_preview"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_view_photo"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/view_id_photo"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/req_status"
         android:layout_width="wrap_content"

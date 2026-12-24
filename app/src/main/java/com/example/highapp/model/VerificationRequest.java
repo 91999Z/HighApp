@@ -8,6 +8,7 @@ public class VerificationRequest {
     private String district;
     private String school;
     private String studentId;
+    private String idPhotoPath;
     private String status; // pending, approved, rejected
 
     public VerificationRequest() {}
@@ -19,6 +20,7 @@ public class VerificationRequest {
     public String getDistrict() { return district; }
     public String getSchool() { return school; }
     public String getStudentId() { return studentId; }
+    public String getIdPhotoPath() { return idPhotoPath; }
     public String getStatus() { return status; }
 
     public void setUid(String uid) { this.uid = uid; }
@@ -28,5 +30,6 @@ public class VerificationRequest {
     public void setDistrict(String district) { this.district = district; }
     public void setSchool(String school) { this.school = school; }
     public void setStudentId(String studentId) { this.studentId = studentId; }
+    public void setIdPhotoPath(String idPhotoPath) { this.idPhotoPath = idPhotoPath; }
     public void setStatus(String status) { this.status = status; }
 }

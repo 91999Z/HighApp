@@ -3,6 +3,7 @@ package com.example.highapp.ui;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -20,6 +21,7 @@ public class VerificationAdapter extends RecyclerView.Adapter<VerificationAdapte
     public interface ActionListener {
         void onApprove(VerificationRequest request);
         void onReject(VerificationRequest request);
+        void onViewPhoto(VerificationRequest request);
     }
 
     private final List<VerificationRequest> items = new ArrayList<>();
@@ -44,8 +46,13 @@ public class VerificationAdapter extends RecyclerView.Adapter<VerificationAdapte
         VerificationRequest r = items.get(position);
         h.name.setText(n(r.getName()));
         h.meta.setText(n(r.getEmail()) + " • " + n(r.getSchool()) + " • " + n(r.getDistrict()) + " • Grade " + n(r.getGrade()));
-        h.id.setText("Student ID: " + n(r.getStudentId()));
+        boolean hasPhoto = r.getIdPhotoPath() != null && !r.getIdPhotoPath().trim().isEmpty();
+        h.id.setText(hasPhoto ? "Photo ID: uploaded" : (r.getStudentId() == null || r.getStudentId().isEmpty() ? "Photo ID: not uploaded" : "Student ID: " + r.getStudentId()));
         h.status.setText("Status: " + n(r.getStatus()));
+        h.viewPhoto.setVisibility(hasPhoto ? View.VISIBLE : View.GONE);
+        h.viewPhoto.setOnClickListener(v -> listener.onViewPhoto(r));
+        h.photo.setVisibility(View.GONE);
+        h.photo.setImageDrawable(null);
         h.approve.setOnClickListener(v -> listener.onApprove(r));
         h.reject.setOnClickListener(v -> listener.onReject(r));
     }
@@ -53,13 +60,17 @@ public class VerificationAdapter extends RecyclerView.Adapter<VerificationAdapte
     @Override public int getItemCount() { return items.size(); }
 
     static class VH extends RecyclerView.ViewHolder {
-        TextView name, meta, id, status; MaterialButton approve, reject;
+        TextView name, meta, id, status;
+        ImageView photo;
+        MaterialButton viewPhoto, approve, reject;
         VH(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.req_name);
             meta = itemView.findViewById(R.id.req_meta);
             id = itemView.findViewById(R.id.req_id);
             status = itemView.findViewById(R.id.req_status);
+            photo = itemView.findViewById(R.id.req_photo);
+            viewPhoto = itemView.findViewById(R.id.btn_view_photo);
             approve = itemView.findViewById(R.id.btn_approve);
             reject = itemView.findViewById(R.id.btn_reject);
         }

@@ -13,15 +13,21 @@ public class StudentProfile {
     private String district;
     private String school;
     private String interests;
+    private String clubs;
     private String bio;
 
     public StudentProfile(String id, String name, String grade, String district, String school, String interests, String bio) {
+        this(id, name, grade, district, school, interests, "", bio);
+    }
+
+    public StudentProfile(String id, String name, String grade, String district, String school, String interests, String clubs, String bio) {
         this.id = id;
         this.name = name;
         this.grade = grade;
         this.district = district;
         this.school = school;
         this.interests = interests;
+        this.clubs = clubs;
         this.bio = bio;
     }
 
@@ -31,6 +37,7 @@ public class StudentProfile {
     public String getDistrict() { return district; }
     public String getSchool() { return school; }
     public String getInterests() { return interests; }
+    public String getClubs() { return clubs; }
     public String getBio() { return bio; }
 
     public String getInitials() {
@@ -61,15 +68,22 @@ public class StudentProfile {
         return interests.trim();
     }
 
-    public List<String> getInterestTags() {
+    public List<String> getInterestTags() { return splitTags(interests); }
+    public List<String> getClubTags() { return splitTags(clubs); }
+
+    private List<String> splitTags(String raw) {
         List<String> tags = new ArrayList<>();
-        if (interests == null) return tags;
-        String[] parts = interests.split(",");
-        for (String part : parts) {
+        if (raw == null) return tags;
+        for (String part : raw.split("[,;]+")) {
             String t = part.trim();
             if (!t.isEmpty()) tags.add(t);
         }
         return tags;
+    }
+
+    public String getClubsLabel() {
+        List<String> tags = getClubTags();
+        return tags.isEmpty() ? "No clubs listed yet" : String.join(" · ", tags);
     }
 
     public boolean matchesFilter(String filter) {
@@ -81,6 +95,7 @@ public class StudentProfile {
                 || safe(district).contains(q)
                 || safe(school).contains(q)
                 || safe(interests).contains(q)
+                || safe(clubs).contains(q)
                 || safe(bio).contains(q);
     }
 
@@ -96,6 +111,7 @@ public class StudentProfile {
         o.put("district", district);
         o.put("school", school);
         o.put("interests", interests);
+        o.put("clubs", clubs);
         o.put("bio", bio);
         return o;
     }
@@ -108,6 +124,7 @@ public class StudentProfile {
                 o.optString("district", ""),
                 o.optString("school", ""),
                 o.optString("interests", ""),
+                o.optString("clubs", ""),
                 o.optString("bio", "")
         );
     }

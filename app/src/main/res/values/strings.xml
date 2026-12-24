@@ -2,9 +2,41 @@
     <string name="app_name">high app</string>
     <string name="tab_discover">Discover</string>
     <string name="tab_connections">Connections</string>
+    <string name="tab_requests">Requests</string>
+    <string name="requests_title">Connect requests</string>
+    <string name="no_requests">No pending connect requests.</string>
+    <string name="connect_request_sent">Connect request sent! Chat opens once they accept.</string>
+    <string name="connect_request_accepted">Connect request accepted</string>
+    <string name="connect_request_declined">Connect request declined</string>
+    <string name="connect_request_cancelled">Connect request cancelled</string>
+    <string name="accept">Accept</string>
+    <string name="decline">Decline</string>
+    <string name="cancel_request">Cancel request</string>
+    <string name="incoming_request">Incoming request</string>
+    <string name="outgoing_request">Sent request</string>
+    <string name="block_user">Block</string>
+    <string name="unblock_user">Unblock</string>
+    <string name="report_user">Report</string>
+    <string name="blocked_notice">You blocked this student. Unblock to chat again.</string>
+    <string name="user_blocked">Student blocked</string>
+    <string name="user_unblocked">Student unblocked</string>
+    <string name="report_sent">Report submitted to admin</string>
+    <string name="report_reason_prompt">Why are you reporting this student?</string>
+    <string name="report_details_prompt">Add details (optional)</string>
+    <string-array name="report_reasons">
+        <item>harassment</item>
+        <item>spam</item>
+        <item>fake_profile</item>
+        <item>inappropriate</item>
+        <item>other</item>
+    </string-array>
     <string name="tab_profile">My Profile</string>
     <string name="connect">Connect</string>
     <string name="skip">Skip</string>
+    <string name="undo">Undo</string>
+    <string name="swipe_hint">Swipe left to skip · right to send a connect request</string>
+    <string name="why_same_grade">Same grade</string>
+    <string name="why_shared_interests">Shared interests: %1$s</string>
     <string name="save_profile">Save profile</string>
     <string name="profile_saved">Profile saved</string>
     <string name="no_more_profiles">No profiles to show right now. Check back later.</string>
@@ -13,7 +45,12 @@
     <string name="grade">Grade</string>
     <string name="interests_hint">Interests (comma separated)</string>
     <string name="bio_hint">Short bio (what you like, clubs, goals)</string>
-    <string name="filter_hint">Filter by name, interest, or club (optional)</string>
+    <string name="filter_hint">Keyword (name, interest, club, bio)</string>
+    <string name="clubs_hint">Clubs / activities (comma separated)</string>
+    <string name="filter_grade">Grade</string>
+    <string name="filter_club">Club</string>
+    <string name="sort_shared">Sort by shared interests</string>
+    <string name="all_clubs">All clubs</string>
     <string name="apply_filter">Apply</string>
     <string name="clear_filter">Clear</string>
     <string name="profile_title">Set up your profile</string>
@@ -22,8 +59,12 @@
     <string name="connections_title">Your connections</string>
     <string name="send_message">Send</string>
     <string name="message_hint">Write a friendly message...</string>
-    <string name="message_sent_demo">Message saved (demo only)</string>
     <string name="message_empty">Type a message first</string>
+    <string name="typing_indicator">Typing...</string>
+    <string name="delete_message">Delete message</string>
+    <string name="report_message">Report message</string>
+    <string name="message_deleted">Message deleted</string>
+    <string name="confirm_delete_message">Delete this message?</string>
     <string name="all_grades">All grades</string>
     <string name="demo_chat_note">Live chat (powered by Supabase). Be kind and respectful.</string>
     <string name="connect_first">Connect first to start a chat.</string>
@@ -36,12 +77,10 @@
     <string name="school_info_missing">Add your school and district in My Profile.</string>
 
     <!-- Verification -->
-    <string name="student_id">Student ID (for verification)</string>
-    <string name="student_id_hint">Enter your student ID</string>
-    <string name="verify_student_id">Submit verification to admin</string>
-    <string name="verification_note">Verification submits your name, school, district, grade, and student ID to the admin for review.</string>
+    <string name="verify_student_id">Submit ID photo to admin</string>
+    <string name="verification_note">Verification submits your name, school, district, grade, and a photo of your school ID or license to the admin for review.</string>
     <string name="verification_sent">Verification request submitted</string>
-    <string name="verification_missing_id">Enter your student ID first</string>
+    <string name="verification_missing_id">Choose a photo of your school ID or license first</string>
     <string name="verification_missing_profile">Save your profile first</string>
     <string name="verification_status_not_sent">Not verified yet</string>
     <string name="verification_status_sent">Verification request submitted (pending admin review)</string>
@@ -49,6 +88,11 @@
     <string name="verification_status_rejected">Verification rejected (contact admin)</string>
     <string name="verification_email_chooser">Send verification email</string>
     <string name="verification_no_email_app">No email app found. Please send your ID to the admin manually.</string>
+    <string name="pick_id_photo">Choose school ID / license photo</string>
+    <string name="verification_photo_preview">ID photo preview</string>
+    <string name="verification_photo_selected">Photo selected. Ready to submit.</string>
+    <string name="verification_photo_load_failed">Could not read that photo. Try another one.</string>
+    <string name="view_id_photo">View ID photo</string>
 
     <!-- Auth -->
     <string name="login_title">Welcome</string>
@@ -71,5 +115,13 @@
     <string name="approve">Approve</string>
     <string name="reject">Reject</string>
     <string name="admin_only">Admin access only.</string>
+    <string name="admin_tab_verifications">Verifications</string>
+    <string name="admin_tab_reports">Reports</string>
+    <string name="admin_tab_audit">Audit</string>
+    <string name="admin_no_reports">No user reports yet.</string>
+    <string name="admin_no_audit">No verification decisions logged yet.</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="no_notifications">You\'re all caught up!</string>
+    <string name="mark_all_read">Mark all read</string>
     <string name="status_pending">pending</string>
 </resources>
