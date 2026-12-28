@@ -8,9 +8,9 @@ public final class AppConstants {
     private AppConstants() {}
 
     // ====== SUPABASE ======
-    public static final String SUPABASE_URL = "YOUR_SUPABASE_URL";
+    public static final String SUPABASE_URL = "https://vadwrlrbsrtgorvdafrw.supabase.co";
     // Publishable/anon key from Supabase Dashboard > Project Settings > API
-    public static final String SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+    public static final String SUPABASE_ANON_KEY = "sb_publishable_lmruCWzkBBXd-rcKrlwuTw_iDF3Ucet";
 
     // Admin account (in-app admin screen access) + verification recipient
     public static final String ADMIN_EMAIL = "evan.dockter@outlook.com";
@@ -31,10 +31,6 @@ public final class AppConstants {
 
     public static final List<String> SCHOOLS = Arrays.asList(
             "Select school",
-            "Local High School",
-            "North High School",
-            "South High School",
-            "East High School",
             "West High School",
             "Central High School",
             "Other"
@@ -57,12 +53,9 @@ public final class AppConstants {
             "Basketball",
             "Band",
             "Orchestra",
-            "Drama",
-            "Art club",
-            "Science club",
+            "Therspians",
             "Chess club",
-            "Coding",
-            "Volunteering",
+            "NHS",
             "Student council",
             "Track",
             "Math club"

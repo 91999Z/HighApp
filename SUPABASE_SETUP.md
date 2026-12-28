@@ -5,8 +5,8 @@ Everything below is **already applied** to project `vadwrlrbsrtgorvdafrw`.
 
 ## Config in the app
 `app/src/main/java/com/example/highapp/AppConstants.java`:
-- `SUPABASE_URL` = set in `AppConstants.java` (`YOUR_SUPABASE_URL` placeholder)
-- `SUPABASE_ANON_KEY` = set in `AppConstants.java` (`YOUR_SUPABASE_PUBLISHABLE_KEY` placeholder)
+- `SUPABASE_URL` = `https://vadwrlrbsrtgorvdafrw.supabase.co`
+- `SUPABASE_ANON_KEY` = publishable key set in `AppConstants.java`
 - `ADMIN_EMAIL` = `evan.dockter@outlook.com`
 
 ## Database
