@@ -1,3 +1,4 @@
+// Student identity details and review status shown in the admin verification queue.
 package com.example.highapp.model;
 
 public class VerificationRequest {

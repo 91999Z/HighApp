@@ -1,3 +1,4 @@
+// Shared app settings and the choices shown in profile and discovery forms.
 package com.example.highapp;
 
 import java.util.Arrays;
@@ -7,17 +8,18 @@ public final class AppConstants {
 
     private AppConstants() {}
 
+    // Supabase project endpoint and client-safe publishable key.
     // ====== SUPABASE ======
     public static final String SUPABASE_URL = "https://vadwrlrbsrtgorvdafrw.supabase.co";
     // Publishable/anon key from Supabase Dashboard > Project Settings > API
     public static final String SUPABASE_ANON_KEY = "sb_publishable_lmruCWzkBBXd-rcKrlwuTw_iDF3Ucet";
 
-    // Admin account (in-app admin screen access) + verification recipient
+    // Admin account used by the app to show the admin screen.
     public static final String ADMIN_EMAIL = "evan.dockter@outlook.com";
     public static final String ADMIN_VERIFICATION_EMAIL = ADMIN_EMAIL;
     public static final String VERIFICATION_EMAIL_SUBJECT = "Student ID Verification Request";
 
-    // Schools / districts shown in dropdowns.
+    // School, district, grade, club, and profile-prompt choices used by the UI.
     public static final List<String> DISTRICTS = Arrays.asList(
             "Select district",
             "Local School District",

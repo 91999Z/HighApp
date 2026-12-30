@@ -1,3 +1,4 @@
+// Names of the Supabase tables and private Storage bucket used by the app.
 package com.example.highapp;
 
 public final class SupabaseTables {

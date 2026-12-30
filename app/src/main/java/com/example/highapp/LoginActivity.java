@@ -1,3 +1,4 @@
+// Sign-in and account-creation screen; successful auth opens the main app.
 package com.example.highapp;
 
 import android.content.Intent;
@@ -35,6 +36,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void doAuth(boolean isSignUp) {
+        // Validate the form, send the chosen auth request, then handle its result.
         if (!SupabaseClient.isConfigured()) {
             Toast.makeText(this, "Supabase keys missing in AppConstants.java", Toast.LENGTH_LONG).show();
             return;
@@ -76,6 +78,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void setBusy(boolean busy) {
+        // Prevent duplicate sign-in/sign-up requests while Supabase responds.
         binding.btnSignIn.setEnabled(!busy);
         binding.btnSignUp.setEnabled(!busy);
     }

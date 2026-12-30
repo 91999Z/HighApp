@@ -1,3 +1,4 @@
+// Small REST/Auth/Storage client shared by app screens for Supabase requests.
 package com.example.highapp;
 
 import android.content.Context;
@@ -38,6 +39,7 @@ public class SupabaseClient {
 
     private static SupabaseClient instance;
 
+    // One client and one local session store are shared across activities.
     private final OkHttpClient http = new OkHttpClient();
     private final SharedPreferences prefs;
 
@@ -80,6 +82,7 @@ public class SupabaseClient {
     }
 
     private void auth(String path, String email, String password, ResultCallback cb) {
+        // Call Supabase Auth and save a returned session; signup may require email confirmation first.
         try {
             JSONObject body = new JSONObject();
             body.put("email", email);
@@ -128,6 +131,7 @@ public class SupabaseClient {
         }
     }
 
+    // PostgREST helpers build the common table operations used by the activities.
     public void get(String table, String queryParams, ResultCallback cb) {
         request("GET", "/rest/v1/" + table + (queryParams == null || queryParams.isEmpty() ? "" : "?" + queryParams), null, false, cb);
     }
@@ -185,6 +189,7 @@ public class SupabaseClient {
     }
 
     public static String parseError(String resp) {
+        // Convert common Auth errors into friendlier messages; preserve other server messages.
         if (resp == null || resp.trim().isEmpty()) return "Request failed.";
         try {
             JSONObject o = new JSONObject(resp);

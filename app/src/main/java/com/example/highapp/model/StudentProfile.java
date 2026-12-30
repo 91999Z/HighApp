@@ -1,3 +1,4 @@
+// Student profile fields and helpers for labels, search, and interest/club tags.
 package com.example.highapp.model;
 
 import org.json.JSONException;
@@ -107,6 +108,7 @@ public class StudentProfile {
     }
 
     public JSONObject toJson() throws JSONException {
+        // Keep local JSON keys aligned with the profile columns used by Supabase.
         JSONObject o = new JSONObject();
         o.put("id", id);
         o.put("name", name);

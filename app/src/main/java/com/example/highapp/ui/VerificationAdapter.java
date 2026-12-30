@@ -1,3 +1,4 @@
+// Displays identity-verification requests and forwards review/photo actions to the admin screen.
 package com.example.highapp.ui;
 
 import android.view.LayoutInflater;
@@ -43,6 +44,7 @@ public class VerificationAdapter extends RecyclerView.Adapter<VerificationAdapte
 
     @Override
     public void onBindViewHolder(@NonNull VH h, int position) {
+        // Bind request details and show the photo button only when a private upload exists.
         VerificationRequest r = items.get(position);
         h.name.setText(n(r.getName()));
         h.meta.setText(n(r.getEmail()) + " • " + n(r.getSchool()) + " • " + n(r.getDistrict()) + " • Grade " + n(r.getGrade()));

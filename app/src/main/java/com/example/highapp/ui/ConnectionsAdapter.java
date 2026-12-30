@@ -1,3 +1,4 @@
+// Fills the connections list and opens a profile/chat when a row is tapped.
 package com.example.highapp.ui;
 
 import android.view.LayoutInflater;

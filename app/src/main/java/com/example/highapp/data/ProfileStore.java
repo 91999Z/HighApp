@@ -1,3 +1,4 @@
+// Stores lightweight profile and discovery state locally between app launches.
 package com.example.highapp.data;
 
 import android.content.Context;
@@ -46,6 +47,7 @@ public class ProfileStore {
     }
 
     public boolean hasMyProfile() {
+        // Discovery needs a name plus real grade, district, and school selections.
         StudentProfile me = getMyProfile();
         return me.getName() != null && !me.getName().trim().isEmpty()
                 && me.getGrade() != null && !me.getGrade().trim().isEmpty() && !me.getGrade().startsWith("Select")

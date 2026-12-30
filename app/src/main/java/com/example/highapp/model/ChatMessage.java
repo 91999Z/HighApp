@@ -1,3 +1,4 @@
+// Data for one chat message, including sender and read timestamps.
 package com.example.highapp.model;
 
 public class ChatMessage {

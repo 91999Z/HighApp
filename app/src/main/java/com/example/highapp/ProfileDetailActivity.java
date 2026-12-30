@@ -1,3 +1,4 @@
+// Student profile detail and one-to-one chat, including read, typing, block, and report actions.
 package com.example.highapp;
 
 import android.os.Bundle;
@@ -28,6 +29,7 @@ import java.util.Set;
 
 public class ProfileDetailActivity extends AppCompatActivity {
 
+    // Intent keys and state for the other student and this conversation.
     public static final String EXTRA_PROFILE_ID = "profile_id";
     public static final String EXTRA_PROFILE_NAME = "profile_name";
 
@@ -203,6 +205,7 @@ public class ProfileDetailActivity extends AppCompatActivity {
     }
 
     private void toggleBlock() {
+        // Add or remove this user's block; the other user's block cannot be changed here.
         String q = "blocker_id=eq." + SupabaseClient.encode(supabase.getUserId())
                 + "&blocked_id=eq." + SupabaseClient.encode(otherUserId);
         if (blockedByMe) {
@@ -234,6 +237,7 @@ public class ProfileDetailActivity extends AppCompatActivity {
     }
 
     private void showReportDialog() {
+        // Let the user choose a report reason and optionally add context.
         final String[] reasons = getResources().getStringArray(R.array.report_reasons);
         final int[] chosen = {0};
         EditText details = new EditText(this);
@@ -356,6 +360,7 @@ public class ProfileDetailActivity extends AppCompatActivity {
     }
 
     private void sendMessage() {
+        // Send a non-empty message only when neither person has blocked the other.
         if (blockedByMe || blockedByOther) { Toast.makeText(this, R.string.blocked_notice, Toast.LENGTH_SHORT).show(); return; }
         String text = binding.detailMessageInput.getText() == null ? "" : binding.detailMessageInput.getText().toString().trim();
         if (text.isEmpty()) { Toast.makeText(this, R.string.message_empty, Toast.LENGTH_SHORT).show(); return; }

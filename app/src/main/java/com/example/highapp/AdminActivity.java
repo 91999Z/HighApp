@@ -1,3 +1,4 @@
+// Admin screen for reviewing verification requests, reports, and moderation audit entries.
 package com.example.highapp;
 
 import android.graphics.BitmapFactory;
@@ -24,6 +25,7 @@ import java.util.List;
 
 public class AdminActivity extends AppCompatActivity {
 
+    // Screen state and adapters for the different admin lists.
     private ActivityAdminBinding binding;
     private SupabaseClient supabase;
     private VerificationAdapter adapter;
@@ -62,6 +64,7 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void selectTab(AdminTab tab) {
+        // Switch the list data source and fetch the selected section.
         currentTab = tab;
         binding.adminRequestsList.setAdapter(tab == AdminTab.VERIFICATIONS ? adapter : textAdapter);
         if (tab == AdminTab.VERIFICATIONS) loadRequests();
@@ -78,6 +81,7 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void loadReports() {
+        // Load user-submitted reports and format each row for the simple text list.
         supabase.get(SupabaseTables.REPORTS, "select=*&order=created_at.desc", new SupabaseClient.ResultCallback() {
             @Override public void onSuccess(String body) {
                 JSONArray arr = SupabaseClient.arr(body);
@@ -102,6 +106,7 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void loadAudit() {
+        // Show a history of verification decisions and ID-photo cleanup actions.
         supabase.get(SupabaseTables.VERIFICATION_AUDIT, "select=*&order=created_at.desc", new SupabaseClient.ResultCallback() {
             @Override public void onSuccess(String body) {
                 JSONArray arr = SupabaseClient.arr(body);
@@ -124,6 +129,7 @@ public class AdminActivity extends AppCompatActivity {
     private String formatTime(long ts) { return ts > 0 ? new Date(ts).toString() : ""; }
 
     private void loadRequests() {
+        // Convert database rows into request models for the verification adapter.
         // ID photos are fetched separately on demand rather than loading sensitive images with the list.
         supabase.get(SupabaseTables.VERIFICATION_REQUESTS, "select=*&order=submitted_at.desc", new SupabaseClient.ResultCallback() {
             @Override public void onSuccess(String body) {
@@ -155,6 +161,7 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void showIdPhoto(VerificationRequest request) {
+        // Download the private image only when an admin chooses to inspect it.
         if (request.getIdPhotoPath() == null || request.getIdPhotoPath().isEmpty()) return;
         supabase.downloadVerificationPhoto(request.getIdPhotoPath(), new SupabaseClient.BytesCallback() {
             @Override public void onSuccess(byte[] bytes) {
@@ -177,6 +184,7 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void updateStatus(VerificationRequest request, String status) {
+        // Save the decision, then remove the sensitive photo and refresh the queue.
         try {
             JSONObject body = new JSONObject();
             body.put("status", status);
@@ -222,6 +230,7 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void logPhotoDeleted(VerificationRequest request) {
+        // Keep an audit record after the image itself has been removed.
         try {
             JSONObject body = new JSONObject();
             body.put("request_user_id", request.getUid());

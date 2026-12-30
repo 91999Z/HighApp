@@ -1,3 +1,4 @@
+// One incoming or outgoing connection request plus the other student's profile.
 package com.example.highapp.model;
 
 public class ConnectionRequestItem {

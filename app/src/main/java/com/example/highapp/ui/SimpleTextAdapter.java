@@ -1,3 +1,4 @@
+// Reusable RecyclerView adapter for admin rows that are already formatted as text.
 package com.example.highapp.ui;
 
 import android.view.LayoutInflater;

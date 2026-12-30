@@ -1,3 +1,4 @@
+// Main student experience: profile setup, discovery, requests, connections, and verification.
 package com.example.highapp;
 
 import android.Manifest;
@@ -55,6 +56,7 @@ import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
 
+    // Views, adapters, and temporary state used by the main app tabs.
     private ActivityMainBinding binding;
     private ProfileStore store;
     private SupabaseClient supabase;
@@ -170,6 +172,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupSpinners() {
+        // Fill profile/filter dropdowns and register the private ID-photo picker.
         bindSpinner(binding.inputGradeSpinner, AppConstants.GRADES);
         bindSpinner(binding.inputDistrictSpinner, AppConstants.DISTRICTS);
         bindSpinner(binding.inputSchoolSpinner, AppConstants.SCHOOLS);
@@ -212,6 +215,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void createNotificationChannel() {
+        // Android 8+ requires a channel before this app can post notifications.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                     "highapp_events", "HighApp activity", NotificationManager.IMPORTANCE_DEFAULT);
@@ -269,6 +273,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showNotifications() {
+        // Open the latest notification list and offer to mark all entries read.
         String uid = supabase.getUserId();
         supabase.get(SupabaseTables.NOTIFICATIONS,
                 "user_id=eq." + SupabaseClient.encode(uid)
@@ -328,6 +333,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void saveMyProfile() {
+        // Validate profile fields, cache them locally, then upsert the shared profile.
         String name = textOf(binding.inputName);
         String grade = selectedValue(binding.inputGradeSpinner);
         String district = selectedValue(binding.inputDistrictSpinner);
@@ -382,6 +388,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadMyProfileFromSupabase() {
+        // Restore the signed-in user's server profile before filling the form.
         String uid = supabase.getUserId();
         supabase.get(SupabaseTables.PROFILES, "id=eq." + SupabaseClient.encode(uid) + "&select=*", new SupabaseClient.ResultCallback() {
             @Override public void onSuccess(String body) {
@@ -417,6 +424,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void applyFilters() {
+        // Copy the selected search, grade, and club filters before reloading discovery.
         currentFilter = textOf(binding.filterInput);
         String grade = selectedValue(binding.filterGradeSpinner);
         currentFilterGrade = grade.isEmpty() || grade.equalsIgnoreCase(getString(R.string.all_grades)) ? "" : grade;
@@ -492,6 +500,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void renderCurrentDiscoverCard() {
+        // Display the current profile and a small preview of the next one.
         if (discoverList == null || discoverIndex >= discoverList.size()) {
             binding.profileCard.setVisibility(View.GONE);
             binding.nextCard.setVisibility(View.GONE);
@@ -531,6 +540,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String buildWhyLine(StudentProfile candidate) {
+        // Explain matching grade/interests so the recommendation is less mysterious.
         List<String> parts = new ArrayList<>();
         StudentProfile me = store.getMyProfile();
         if (!isPlaceholder(me.getGrade()) && me.getGrade().equalsIgnoreCase(candidate.getGrade())) {
@@ -603,6 +613,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void animateSwipe(int direction, Runnable after) {
+        // Move the card off-screen, then run its connect/skip action.
         cardAnimating = true;
         binding.profileCard.animate()
                 .translationX(direction * binding.profileCard.getWidth() * 1.2f)
@@ -677,6 +688,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void respondToRequest(ConnectionRequestItem item, String status, int successMessage) {
+        // Accept, decline, or cancel a request by updating its status in Supabase.
         try {
             JSONObject body = new JSONObject();
             body.put("status", status);
@@ -725,6 +737,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadRequestProfiles(List<JSONObject> rows, Set<String> otherIds, String uid) {
+        // Fetch the other students' profiles so request rows can show names and schools.
         Map<String, StudentProfile> profiles = new HashMap<>();
         if (otherIds.isEmpty()) { buildRequestItems(rows, profiles, uid); return; }
         StringBuilder in = new StringBuilder();
@@ -784,6 +797,7 @@ public class MainActivity extends AppCompatActivity {
     private StudentProfile getCurrentDiscover() { return (discoverList == null || discoverIndex >= discoverList.size()) ? null : discoverList.get(discoverIndex); }
 
     private void refreshBlocks() {
+        // Load both blocks made by this user and blocks made against this user.
         String uid = supabase.getUserId();
         if (uid == null || uid.isEmpty()) return;
         supabase.get(SupabaseTables.BLOCKS, "select=blocker_id,blocked_id", new SupabaseClient.ResultCallback() {
@@ -807,6 +821,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void refreshConnections() {
+        // Load connection IDs first, then fetch the matching profiles for the list.
         String uid = supabase.getUserId();
         if (uid == null || uid.isEmpty()) { showConnections(new ArrayList<>()); return; }
         supabase.get(SupabaseTables.CONNECTIONS, "user_id=eq." + SupabaseClient.encode(uid) + "&select=connected_user_id", new SupabaseClient.ResultCallback() {
@@ -857,6 +872,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void sendVerificationRequest() {
+        // Upload the selected ID photo, then submit its path and profile details for review.
         StudentProfile me = store.getMyProfile();
         if (!store.hasMyProfile()) { Toast.makeText(this, R.string.verification_missing_profile, Toast.LENGTH_SHORT).show(); showTab(Tab.PROFILE); return; }
         if (selectedVerificationPhoto == null) {
@@ -943,6 +959,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void refreshVerificationStatus() {
+        // Show the latest review state and restore the user's photo preview when available.
         supabase.get(SupabaseTables.VERIFICATION_REQUESTS, "user_id=eq." + SupabaseClient.encode(supabase.getUserId()) + "&select=status,id_photo_path", new SupabaseClient.ResultCallback() {
             @Override public void onSuccess(String body) {
                 JSONArray arr = SupabaseClient.arr(body);
@@ -986,6 +1003,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showTab(Tab tab) {
+        // Show only the selected section and refresh requests when opening that tab.
         binding.discoverView.setVisibility(tab == Tab.DISCOVER ? View.VISIBLE : View.GONE);
         binding.connectionsView.setVisibility(tab == Tab.CONNECTIONS ? View.VISIBLE : View.GONE);
         binding.requestsView.setVisibility(tab == Tab.REQUESTS ? View.VISIBLE : View.GONE);
@@ -993,6 +1011,7 @@ public class MainActivity extends AppCompatActivity {
         if (tab == Tab.DISCOVER) updateDiscoverContext();
         if (tab == Tab.REQUESTS) refreshConnectionRequests();
     }
+    // Small form helpers keep text and dropdown handling consistent across this screen.
     private String textOf(android.widget.EditText editText) { return editText.getText() == null ? "" : editText.getText().toString().trim(); }
     private String selectedValue(Spinner spinner) { Object item = spinner.getSelectedItem(); return item == null ? "" : item.toString().trim(); }
     private void setSpinnerToValue(Spinner spinner, String value) {

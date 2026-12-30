@@ -1,3 +1,4 @@
+// Draws chat messages and routes long-press actions to delete/report handlers.
 package com.example.highapp.ui;
 
 import android.view.Gravity;
@@ -68,6 +69,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
 
     @Override public int getItemCount() { return items.size(); }
 
+    // Holds the two text views reused for each message row.
     static class VH extends RecyclerView.ViewHolder {
         TextView meta; TextView text;
         VH(@NonNull View itemView) { super(itemView); meta = itemView.findViewById(R.id.msg_meta); text = itemView.findViewById(R.id.msg_text); }

@@ -1,3 +1,4 @@
+// Shows incoming/outgoing requests and the actions available for each direction.
 package com.example.highapp.ui;
 
 import android.view.LayoutInflater;
@@ -40,6 +41,7 @@ public class ConnectionRequestsAdapter extends RecyclerView.Adapter<ConnectionRe
     }
 
     @Override public void onBindViewHolder(@NonNull VH h, int position) {
+        // Incoming requests can be accepted/declined; outgoing ones can be cancelled.
         ConnectionRequestItem item = items.get(position);
         h.direction.setText(h.itemView.getContext().getString(item.isIncoming() ? R.string.incoming_request : R.string.outgoing_request));
         String name = item.getOther() != null && item.getOther().getName() != null && !item.getOther().getName().isEmpty()
