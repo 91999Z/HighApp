@@ -147,6 +147,7 @@ public class MainActivity extends AppCompatActivity {
         boolean isAdmin = supabase.getEmail() != null && supabase.getEmail().equalsIgnoreCase(AppConstants.ADMIN_EMAIL);
         binding.adminButton.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
 
+        // Fetch server state after wiring the UI; local storage is used as a quick fallback.
         loadMyProfileFromSupabase();
         refreshBlocks();
         refreshConnections();
@@ -231,6 +232,7 @@ public class MainActivity extends AppCompatActivity {
     private void refreshNotifications() {
         if (supabase == null || !supabase.isSignedIn()) return;
         String uid = supabase.getUserId();
+        // The badge only needs an unread count; the full list is loaded when the user taps it.
         supabase.get(SupabaseTables.NOTIFICATIONS,
                 "user_id=eq." + SupabaseClient.encode(uid)
                         + "&order=created_at.desc&limit=50&select=*",
@@ -339,6 +341,7 @@ public class MainActivity extends AppCompatActivity {
         if (isPlaceholder(district)) { Toast.makeText(this, "Please select a district", Toast.LENGTH_SHORT).show(); return; }
         if (isPlaceholder(school)) { Toast.makeText(this, "Please select a school", Toast.LENGTH_SHORT).show(); return; }
 
+        // Save locally first so profile-driven UI remains usable if the request is slow.
         StudentProfile me = new StudentProfile(supabase.getUserId(), name, grade, district, school, interests, clubs, bio);
         store.saveMyProfile(me);
 
@@ -426,6 +429,7 @@ public class MainActivity extends AppCompatActivity {
         updateDiscoverContext();
         if (!store.hasMyProfile()) { discoverList = new ArrayList<>(); discoverIndex = 0; renderCurrentDiscoverCard(); return; }
         StudentProfile me = store.getMyProfile();
+        // Restrict candidates at the API, then apply skipped/blocked/search filters in memory.
         String q = "select=*&school=eq." + SupabaseClient.encode(me.getSchool())
                 + "&district=eq." + SupabaseClient.encode(me.getDistrict())
                 + "&id=neq." + SupabaseClient.encode(supabase.getUserId());
@@ -434,6 +438,8 @@ public class MainActivity extends AppCompatActivity {
         supabase.get(SupabaseTables.PROFILES, q, new SupabaseClient.ResultCallback() {
             @Override public void onSuccess(String body) {
                 JSONArray arr = SupabaseClient.arr(body);
+                // Do not show the current user, existing connections, skipped students,
+                // pending outgoing requests, or anyone blocked by either side.
                 Set<String> seen = new HashSet<>();
                 seen.addAll(store.getConnectionIds());
                 seen.addAll(store.getSkippedIds());
@@ -468,6 +474,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private int sharedTagCount(StudentProfile candidate, StudentProfile me) {
+        // Shared interests, clubs, and grade determine the optional recommendation ordering.
         Set<String> mine = new HashSet<>();
         for (String t : me.getInterestTags()) mine.add(t.toLowerCase(Locale.ROOT));
         for (String t : me.getClubTags()) mine.add(t.toLowerCase(Locale.ROOT));
@@ -568,6 +575,7 @@ public class MainActivity extends AppCompatActivity {
                     if (cardDragging) v.getParent().requestDisallowInterceptTouchEvent(true);
                 }
                 if (cardDragging) {
+                    // Only horizontal movement is treated as a swipe; vertical gestures remain available to the page.
                     v.setTranslationX(dx);
                     v.setRotation(dx / 30f);
                     v.setAlpha(Math.max(0.65f, 1f - Math.abs(dx) / (v.getWidth() * 1.4f)));
@@ -628,6 +636,7 @@ public class MainActivity extends AppCompatActivity {
     private void performSkip() {
         StudentProfile c = getCurrentDiscover();
         if (c == null) return;
+        // Keep a small undo history so a mistaken skip can be reversed without a new query.
         undoStack.addLast(c);
         while (undoStack.size() > 10) undoStack.pollFirst();
         store.addSkipped(c.getId());
@@ -639,6 +648,7 @@ public class MainActivity extends AppCompatActivity {
         if (current == null) return;
         try {
             JSONObject body = new JSONObject();
+            // A request is only pending here; a mutual connection is created after acceptance.
             body.put("from_user", supabase.getUserId());
             body.put("to_user", current.getId());
             body.put("status", "pending");
@@ -701,6 +711,7 @@ public class MainActivity extends AppCompatActivity {
                     if (o == null) continue;
                     String from = o.optString("from_user", "");
                     String to = o.optString("to_user", "");
+                    // Keep only this user's requests as an extra client-side filter; RLS is the security boundary.
                     if (!uid.equals(from) && !uid.equals(to)) continue;
                     rows.add(o);
                     otherIds.add(uid.equals(from) ? to : from);
@@ -784,6 +795,7 @@ public class MainActivity extends AppCompatActivity {
                     if (o == null) continue;
                     String blocker = o.optString("blocker_id", "");
                     String blocked = o.optString("blocked_id", "");
+                    // Treat a block in either direction as a reason to hide the other account.
                     if (uid.equals(blocker)) ids.add(blocked);
                     if (uid.equals(blocked)) ids.add(blocker);
                 }
@@ -806,7 +818,7 @@ public class MainActivity extends AppCompatActivity {
                     if (o != null) { String id = o.optString("connected_user_id", ""); if (!id.isEmpty()) { ids.add(id); store.addConnection(id); } }
                 }
                 ids.removeAll(blockedIds);
-                // also include local ids
+                // Preserve IDs from earlier sessions in case a profile row cannot be fetched yet.
                 for (String id : store.getConnectionIds()) if (!ids.contains(id) && !blockedIds.contains(id)) ids.add(id);
                 if (ids.isEmpty()) { runOnUiThread(() -> showConnections(new ArrayList<>())); return; }
                 fetchProfilesByIds(ids);
@@ -860,6 +872,7 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.verification_photo_load_failed, Toast.LENGTH_LONG).show();
             return;
         }
+        // Upload first, then store only the private Storage path with the review request.
         String objectPath = supabase.getUserId() + "/id_photo.jpg";
         supabase.uploadVerificationPhoto(objectPath, photoBytes, "image/jpeg", new SupabaseClient.ResultCallback() {
             @Override public void onSuccess(String path) {
@@ -909,6 +922,7 @@ public class MainActivity extends AppCompatActivity {
     private byte[] readImageBytes(Uri uri) throws Exception {
         try (InputStream in = getContentResolver().openInputStream(uri)) {
             if (in == null) throw new IllegalStateException("Empty image uri");
+            // Read dimensions first and sample large images down to limit upload size/memory use.
             BitmapFactory.Options bounds = new BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;
             BitmapFactory.decodeStream(in, null, bounds);

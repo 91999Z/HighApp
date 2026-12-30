@@ -37,6 +37,7 @@ public class AdminActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         supabase = SupabaseClient.getInstance(this);
+        // The UI check avoids accidental access; database RLS is still the authoritative security boundary.
         if (!SupabaseClient.isConfigured() || !supabase.isSignedIn()) { finish(); return; }
         if (supabase.getEmail() == null || !supabase.getEmail().equalsIgnoreCase(AppConstants.ADMIN_EMAIL)) {
             Toast.makeText(this, R.string.admin_only, Toast.LENGTH_LONG).show();
@@ -123,6 +124,7 @@ public class AdminActivity extends AppCompatActivity {
     private String formatTime(long ts) { return ts > 0 ? new Date(ts).toString() : ""; }
 
     private void loadRequests() {
+        // ID photos are fetched separately on demand rather than loading sensitive images with the list.
         supabase.get(SupabaseTables.VERIFICATION_REQUESTS, "select=*&order=submitted_at.desc", new SupabaseClient.ResultCallback() {
             @Override public void onSuccess(String body) {
                 JSONArray arr = SupabaseClient.arr(body);

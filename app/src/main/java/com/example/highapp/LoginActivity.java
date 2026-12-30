@@ -24,6 +24,7 @@ public class LoginActivity extends AppCompatActivity {
             binding.loginStatus.setText(R.string.supabase_not_configured);
         }
 
+        // Reuse a saved session rather than showing the login form again.
         if (supabase.isSignedIn()) {
             goToMain();
             return;
@@ -46,6 +47,7 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
+        // Disable both actions while the asynchronous auth request is in flight.
         setBusy(true);
         SupabaseClient.ResultCallback cb = new SupabaseClient.ResultCallback() {
             @Override public void onSuccess(String body) {
@@ -79,6 +81,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void goToMain() {
+        // Clear the login screen from back history after successful authentication.
         Intent i = new Intent(this, MainActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);

@@ -47,6 +47,7 @@ public class ProfileDetailActivity extends AppCompatActivity {
     private final Runnable pollRunnable = new Runnable() {
         @Override public void run() {
             if (!polling) return;
+            // Chat and typing indicators are refreshed while this conversation is visible.
             loadMessages(false);
             pollTyping();
             handler.postDelayed(this, 2500);
@@ -117,6 +118,7 @@ public class ProfileDetailActivity extends AppCompatActivity {
         handler.removeCallbacks(pollRunnable);
         handler.removeCallbacks(typingHeartbeat);
         handler.removeCallbacks(stopTypingRunnable);
+        // Stop periodic work and clear the typing marker when leaving the conversation.
         setTyping(false);
     }
 
@@ -144,6 +146,7 @@ public class ProfileDetailActivity extends AppCompatActivity {
     }
 
     private void loadMessages(boolean scrollToEnd) {
+        // A stable, sorted query keeps both participants' timelines in the same order.
         String q = "chat_id=eq." + SupabaseClient.encode(chatId) + "&select=*&order=created_at.asc&limit=200";
         supabase.get(SupabaseTables.MESSAGES, q, new SupabaseClient.ResultCallback() {
             @Override public void onSuccess(String body) {
@@ -187,6 +190,7 @@ public class ProfileDetailActivity extends AppCompatActivity {
                 blockedByOther = theirs;
                 final boolean iBlocked = mine, theyBlocked = theirs;
                 runOnUiThread(() -> {
+                    // Either user's block disables chat; only the blocker can undo their own block.
                     boolean blocked = iBlocked || theyBlocked;
                     binding.blockedNotice.setVisibility(blocked ? android.view.View.VISIBLE : android.view.View.GONE);
                     binding.blockButton.setText(iBlocked ? R.string.unblock_user : R.string.block_user);
@@ -247,6 +251,7 @@ public class ProfileDetailActivity extends AppCompatActivity {
     private void submitReport(String reason, String details, Long messageId) {
         try {
             JSONObject body = new JSONObject();
+            // Reports are stored for admin review; message reports can include the message row ID.
             body.put("reporter_id", supabase.getUserId());
             body.put("reported_id", otherUserId);
             body.put("reason", reason);
@@ -268,6 +273,7 @@ public class ProfileDetailActivity extends AppCompatActivity {
     private void markRead() {
         try {
             JSONObject body = new JSONObject();
+            // Mark only unread messages from the other participant as read.
             body.put("read_at", System.currentTimeMillis());
             supabase.patch(SupabaseTables.MESSAGES,
                     "chat_id=eq." + SupabaseClient.encode(chatId)
@@ -304,6 +310,7 @@ public class ProfileDetailActivity extends AppCompatActivity {
     private void setTyping(boolean active) {
         handler.removeCallbacks(stopTypingRunnable);
         handler.removeCallbacks(typingHeartbeat);
+        // Heartbeats expire quickly, preventing stale typing indicators after app exit/network loss.
         typingActive = active && !blockedByMe && !blockedByOther;
         if (typingActive) {
             writeTyping(true);
@@ -378,6 +385,7 @@ public class ProfileDetailActivity extends AppCompatActivity {
 
     private String makeChatId(String a, String b) {
         if (a == null) a = ""; if (b == null) b = "";
+        // Sort IDs so both participants calculate the same chat key.
         return a.compareTo(b) <= 0 ? a + "_" + b : b + "_" + a;
     }
 }

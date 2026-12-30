@@ -22,11 +22,13 @@ import okhttp3.ResponseBody;
 import okhttp3.HttpUrl;
 
 public class SupabaseClient {
+    // Activities use this callback so network work stays off the Android UI thread.
     public interface ResultCallback {
         void onSuccess(String body);
         void onError(String message);
     }
 
+    // Keep the current auth session locally so screens can make authenticated API calls.
     private static final String PREFS = "supabase_auth";
     private static final String KEY_TOKEN = "access_token";
     private static final String KEY_REFRESH = "refresh_token";
@@ -95,8 +97,8 @@ public class SupabaseClient {
                     if (!response.isSuccessful()) { cb.onError(parseError(resp)); return; }
                     try {
                         JSONObject o = new JSONObject(resp);
-                        // Token/signup (autoconfirm): {access_token, ..., user}
-                        // Signup with Confirm email ON: flat user object (no "user"/"session" wrapper)
+                        // Supabase returns a session when the user can sign in immediately.
+                        // With email confirmation enabled, signup instead returns just the user.
                         JSONObject session = o.has("access_token") ? o : o.optJSONObject("session");
                         JSONObject user = o.optJSONObject("user");
                         if (user == null && (o.has("id") || o.has("email"))) user = o;
@@ -150,6 +152,7 @@ public class SupabaseClient {
     }
 
     private void request(String method, String path, String body, boolean upsert, ResultCallback cb) {
+        // All REST calls use the publishable project key plus the signed-in user's JWT.
         Request.Builder b = new Request.Builder()
                 .url(AppConstants.SUPABASE_URL + path)
                 .addHeader("apikey", AppConstants.SUPABASE_ANON_KEY)
@@ -205,6 +208,7 @@ public class SupabaseClient {
     }
 
     public void uploadVerificationPhoto(String objectPath, byte[] bytes, String contentType, ResultCallback cb) {
+        // ID images live in a private bucket; callers provide the user's scoped object path.
         RequestBody rb = RequestBody.create(bytes, MediaType.parse(contentType == null || contentType.isEmpty() ? "image/jpeg" : contentType));
         Request req = new Request.Builder()
                 .url(AppConstants.SUPABASE_URL + "/storage/v1/object/" + SupabaseTables.VERIFICATION_BUCKET + "/" + objectPath)
@@ -224,6 +228,7 @@ public class SupabaseClient {
     }
 
     public void downloadVerificationPhoto(String objectPath, BytesCallback cb) {
+        // The authenticated endpoint lets Storage RLS decide whether this user may view the image.
         Request req = new Request.Builder()
                 .url(AppConstants.SUPABASE_URL + "/storage/v1/object/authenticated/" + SupabaseTables.VERIFICATION_BUCKET + "/" + objectPath)
                 .addHeader("apikey", AppConstants.SUPABASE_ANON_KEY)
@@ -246,6 +251,7 @@ public class SupabaseClient {
 
     public void deleteVerificationPhoto(String objectPath, ResultCallback cb) {
         if (objectPath == null || objectPath.trim().isEmpty()) { cb.onSuccess(""); return; }
+        // Storage's delete API accepts object paths in a JSON prefixes array.
         Request req = new Request.Builder()
                 .url(AppConstants.SUPABASE_URL + "/storage/v1/object/" + SupabaseTables.VERIFICATION_BUCKET)
                 .addHeader("apikey", AppConstants.SUPABASE_ANON_KEY)

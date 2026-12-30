@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class StudentProfile {
+    // Plain app model shared by profile forms, discovery cards, and connection lists.
     private String id;
     private String name;
     private String grade;
@@ -72,6 +73,7 @@ public class StudentProfile {
     public List<String> getClubTags() { return splitTags(clubs); }
 
     private List<String> splitTags(String raw) {
+        // Interests/clubs accept comma- or semicolon-separated text from the profile form.
         List<String> tags = new ArrayList<>();
         if (raw == null) return tags;
         for (String part : raw.split("[,;]+")) {
@@ -87,6 +89,7 @@ public class StudentProfile {
     }
 
     public boolean matchesFilter(String filter) {
+        // Search across all user-facing profile fields, case-insensitively.
         if (filter == null) return true;
         String q = filter.trim().toLowerCase();
         if (q.isEmpty()) return true;

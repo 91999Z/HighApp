@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class ProfileStore {
+    // Small local cache for form values and discovery state; Supabase is the shared source of truth.
     private static final String PREFS = "highapp_prefs";
     private static final String KEY_MY_PROFILE = "my_profile";
     private static final String KEY_CONNECTIONS = "connections";
@@ -61,6 +62,7 @@ public class ProfileStore {
     }
 
     public Set<String> getConnectionIds() {
+        // Return copies so callers cannot mutate SharedPreferences' live set instance.
         return new HashSet<>(prefs.getStringSet(KEY_CONNECTIONS, new HashSet<>()));
     }
 

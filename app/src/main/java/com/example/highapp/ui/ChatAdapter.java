@@ -44,12 +44,14 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
 
     @Override public void onBindViewHolder(@NonNull VH h, int position) {
         ChatMessage m = items.get(position);
+        // Align and color each bubble based on whether it belongs to the signed-in user.
         boolean mine = myUid != null && myUid.equals(m.getSenderId());
         String meta = mine ? "You" : (m.getSenderName() == null || m.getSenderName().isEmpty() ? "Student" : m.getSenderName());
         if (mine && m.getReadAt() > 0) meta += " · Read";
         h.meta.setText(meta);
         h.text.setText(m.getText());
         h.itemView.setOnLongClickListener(v -> {
+            // Long-press offers delete for your own message and report for someone else's.
             if (listener == null) return false;
             if (mine) listener.onDelete(m);
             else listener.onReport(m);
